@@ -5,11 +5,39 @@
   --foreground: #171717;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@theme {
+  /* Azul Honduras */
+  --color-honduras-blue-50:  #EDFBFD;
+  --color-honduras-blue-100: #D1F4F9;
+  --color-honduras-blue-200: #A3E9F2;
+  --color-honduras-blue-300: #75DEEC;
+  --color-honduras-blue-400: #5FD0DF; /* Color exacto de la bandera de Honduras */
+  --color-honduras-blue-500: #47C1D1;
+  --color-honduras-blue-600: #32A7B7;
+  --color-honduras-blue-700: #258A99;
+  --color-honduras-blue-800: #1A6D7A;
+  --color-honduras-blue-900: #0E505C;
+
+  /* Estados */
+  --color-honduras-states-identified:        #22C55E;
+  --color-honduras-states-identified-light:  #86EFAC;
+  --color-honduras-states-identified-dark:   #166534;
+
+  --color-honduras-states-unidentified:      #EF4444;
+  --color-honduras-states-unidentified-light:#FCA5A5;
+  --color-honduras-states-unidentified-dark: #991B1B;
+
+  --color-honduras-states-other:             #F97316;
+  --color-honduras-states-other-light:       #FDBA74;
+  --color-honduras-states-other-dark:        #9A3412;
+
+  --color-honduras-states-new:               #8B5CF6;
+  --color-honduras-states-new-light:         #C4B5FD;
+  --color-honduras-states-new-dark:          #5B21B6;
+
+  --color-honduras-states-none:              #6B7280;
+  --color-honduras-states-none-light:        #D1D5DB;
+  --color-honduras-states-none-dark:         #374151;
 }
 
 @media (prefers-color-scheme: dark) {

@@ -1,0 +1,103 @@
+Actúa como desarrollador frontend experto en next.js. Construirás la app web `Web-Amarretrafos` (geoportal de oficina) dentro del proyecto Firebase `Amarretrafos`. Usa el patrón **Modular Clean Architecture basada en features**. Pide autorización antes de iniciar cada fase.
+
+0. Trabajemos paso por paso, y pregunta antes de generar codigo si estoy de acuerdo con lo que haces.
+1. Stack y prácticas
+- Next.js. Firebase CLI para config/deploy.
+- Arquitectura estricta: Modular Clean Architecture basada en feature. Código modular, sin archivos gigantes.
+- Interfaz en español, modo claro. 
+- Nombre de ficheros, variables y comentarios en inglés básico.
+- Lean UI: limpio, sin ruido, formularios mínimos, feedback inmediato.
+- El geoportal es una herramienta, no un sitio corporativo.
+
+2. Firebase
+- Mismo proyecto: `Amarretrafos`.
+- Servicios: Auth (email/contraseña), Firestore, Storage, Analytics.
+
+3. Flujo de datos
+- Lectura: colección `transformador`.
+- Validación/auditoría en la web.
+- Escritura: colección `auditoría`, misma estructura original.
+- Prohibido renombrar llaves, agregar campos o reordenar arrays.
+
+4. Esquema de datos (replicar tal cual)
+id_transformador:string  
+capacidad:string  
+macromedidor:string  
+clientes_asociados:int  
+coordenadas_transformador:{lat:float, lon:float}  
+estado:{valor:"Identificado"|"No identificado", fecha:ISO, coordenadas:{lat:float, lon:float}}  
+fotos_transformador:{foto_transformador:url, foto_medidor:url, foto_pintado_apoyo:url}  
+clientes:[{nombre:string, direccion:string, medidor:string, clave:string, consumo:string, anomalia:string, coordenadas_cliente:{lat:float, lon:float}, estado:{valor:"Identificado"|"No identificado"|"Otro transformador"|null, fecha:ISO, coordenadas:{lat:float, lon:float}}, otro_transformador:{id_pintado_apoyo:string, coordenadas:{lat:Number, lon:Number}, fotos:{foto_transformador:url, foto_medidor:url?, foto_pintado_apoyo:url}}, fotos:{foto_medidor:url, foto_fachada:url}, serie_medidor:Number}]  
+clientes_nuevos:[{nombre:string, direccion:string, medidor:string, clave?:string, coordenadas_cliente:{lat:float, lon:float}, estado:{valor:"Identificado", fecha:ISO}, fotos:{foto_medidor:url, foto_fachada:url}}]  
+inspector:{id:string, nombre:string, correo:string}  
+amarre_completado:boolean
+
+5. Geoportal (Leaflet)
+- Mapa con transformadores y clientes.
+- Marcadores por estado: 🟢 Identificado | 🔴 No identificado | 🟠 Otro transformador | 🟣 Nuevo cliente | ⚪ Sin estado.
+- Colores/íconos coherentes entre mapa y UI.
+
+6. UI principal
+- Login (Firebase Auth).
+- Vista mapa principal.
+- Vista detalle transformador (datos + mapa focalizado + lista clientes).
+- Modal flotante para editar estados (botones circulares/colores).
+- Confirmaciones antes de guardar, validaciones visuales.
+
+7. Permisos y escritura
+- Solo leer `transformador`.
+- Solo escribir en `auditoría`.
+- Campos permitidos a modificar: `estado`, `fotos_transformador`, `clientes[].estado`, `clientes[].fotos`, inserciones en `clientes_nuevos`.
+- No borrar ni alterar otros campos.
+
+8. Validación/normalización
+- `.trim()` a strings. Ausentes → `null` (no `undefined`).
+- Reglas por estado del cliente:
+  - "No identificado": coordenadas/fotos/serie/otro_transformador = null; fecha ISO requerida.
+  - null: conservar fecha si existe; otros campos en null.
+  - "Identificado": guardar valores válidos disponibles.
+  - "Otro transformador": fecha + coordenadas + subestructura completa obligatoria.
+
+9. Respuesta por documento procesado
+{
+  "ok": true|false,
+  "errores": ["mensaje 1", "mensaje 2"],
+  "payload": { documento_normalizado }
+}
+
+10. Arquitectura de carpetas (ejemplo):
+/app
+  /page.tsx                         ← Página principal (equivalente a MainPage.svelte)
+
+/features
+  /geoportal
+    /components
+      /Map
+        MapBase.tsx
+        TransformerMarker.tsx
+        ClientMarker.tsx
+        MarkerIcon.tsx
+
+      /Search
+        TransformerSearch.tsx
+
+      /Modal
+        TransformerModal.tsx
+        ClientModal.tsx
+        ModalHeader.tsx
+        InfoRow.tsx
+
+      /ui
+        Spinner.tsx
+        Button.tsx
+        BadgeState.tsx
+
+    geoportal.store.ts              ← Estado global (Zustand o Context API)
+    geoportal.service.ts            ← Funciones que consultan Firestore (API o SDK)
+
+11. Reglas finales
+- No avanzar sin autorización explícita por fase.
+- Prioriza claridad visual, consistencia de datos y rendimiento.
+- Respeta siempre el esquema original al escribir en `auditoría`.
+
+INSTRUCCIÓN: Devuélveme primero la estructura de carpetas y la planificación por fases. Espera autorización antes de generar código.
