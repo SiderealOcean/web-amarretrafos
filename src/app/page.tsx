@@ -1,61 +1,71 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { AuthGuard } from '@/features/auth/components/AuthGuard';
 import { useAuth } from '@/features/auth/auth.store';
-import { logout } from '@/features/auth/auth.service';
+import { getTransformers } from '@/features/geoportal/geoportal.service';
+import type { TransformerWithId } from '@/types/transformer';
+import dynamic from 'next/dynamic';
+import { HeaderBar } from '@/features/geoportal/components/UI/HeaderBar';
+import { FooterBar } from '@/features/geoportal/components/UI/FooterBar';
+
+// Importación dinámica del componente de mapa con SSR deshabilitado
+const MapBase = dynamic(
+  () => import('@/features/geoportal/components/Map/MapBase').then(mod => mod.MapBase),
+  { 
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-full flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-honduras-blue border-t-transparent"></div>
+          <p className="mt-2 text-honduras-blue">Cargando mapa...</p>
+        </div>
+      </div>
+    )
+  }
+);
 
 export default function HomePage() {
   const { user } = useAuth();
+  const [transformers, setTransformers] = useState<TransformerWithId[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-    } catch (error) {
-      console.error('Error al cerrar sesión:', error);
-    }
-  };
+  useEffect(() => {
+    const fetchTransformers = async () => {
+      try {
+        const data = await getTransformers();
+        setTransformers(data);
+      } catch (error) {
+        console.error('Error al cargar transformadores:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchTransformers();
+  }, []);
 
   return (
     <AuthGuard>
-      <main className="flex min-h-screen flex-col">
-        <header className="flex justify-between items-center p-4 bg-honduras-blue text-white shadow-md z-10">
-          <h1 className="text-xl font-bold">Geoportal Amarretrafos</h1>
-          <div>
-            <span className="text-sm mr-4">{user?.email}</span>
-            <button
-              onClick={handleLogout}
-              className="px-4 py-2 bg-honduras-white text-honduras-blue rounded-md hover:bg-gray-100 text-sm"
-            >
-              Cerrar Sesión
-            </button>
-          </div>
-        </header>
-        <div className="flex-grow flex flex-col items-center justify-center bg-gradient-to-b from-honduras-blue to-honduras-blue-50">
-          <div className="bg-white p-8 rounded-lg shadow-lg text-center">
-            <h1 className="text-4xl font-bold mb-4 text-honduras-blue">¡Hola Mundo!</h1>
-            <p className="text-xl">Bienvenido a Geoportal Amarretrafos</p>
-            <p className="mt-2">Has iniciado sesión como: <strong>{user?.email}</strong></p>
-            
-            {/* Muestra de los colores de los estados */}
-            <div className="mt-8 grid grid-cols-2 md:grid-cols-5 gap-4">
-              <div className="p-4 rounded-md bg-honduras-states-identified text-white text-center">
-                Identificado
-              </div>
-              <div className="p-4 rounded-md bg-honduras-states-unidentified text-white text-center">
-                No identificado
-              </div>
-              <div className="p-4 rounded-md bg-honduras-states-other text-white text-center">
-                Otro transformador
-              </div>
-              <div className="p-4 rounded-md bg-honduras-states-new text-white text-center">
-                Nuevo cliente
-              </div>
-              <div className="p-4 rounded-md bg-honduras-states-none text-white text-center">
-                Sin estado
+      <main className="flex flex-col h-screen overflow-hidden">
+        <HeaderBar />
+        
+        <div className="flex-1 relative">
+          {loading ? (
+            <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-80 z-10">
+              <div className="text-center">
+                <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-honduras-blue border-t-transparent"></div>
+                <p className="mt-2 text-honduras-blue">Cargando mapa...</p>
               </div>
             </div>
+          ) : null}
+          
+          <div className="w-full h-full relative">
+            <MapBase transformers={transformers} />
           </div>
         </div>
+        
+        <FooterBar />
       </main>
     </AuthGuard>
   );
