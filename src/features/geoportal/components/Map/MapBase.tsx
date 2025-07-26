@@ -1,23 +1,42 @@
 'use client';
 
-import { MapContainer, TileLayer, Marker, Popup, useMapEvents, LayersControl } from 'react-leaflet';
-import type { TransformerWithId } from '@/types/transformer';
-import { greenIcon, redIcon, grayIcon } from './MarkerIcon';
+import { MapContainer, TileLayer, Marker, Popup, useMapEvents, LayersControl, LayerGroup } from 'react-leaflet';
+import type { TransformerWithId, Cliente } from '@/types/transformer';
+import { 
+  greenIcon, redIcon, grayIcon, orangeIcon, purpleIcon,
+  greenTransformerIcon, redTransformerIcon, grayTransformerIcon 
+} from './MarkerIcon';
 import { useEffect } from 'react';
 import { useGeoportal, Coordinates } from '@/features/geoportal/geoportal.store';
+import L from 'leaflet';
 
 interface MapBaseProps {
   transformers: TransformerWithId[];
 }
 
-const getIconForTransformer = (transformer: TransformerWithId) => {
-  if (!transformer.estado) return grayIcon;
+const getIconForTransformer = (transformer: TransformerWithId): L.DivIcon => {
+  if (!transformer.estado) return grayTransformerIcon;
 
   switch (transformer.estado.valor) {
+    case 'Identificado':
+      return greenTransformerIcon;
+    case 'No identificado':
+      return redTransformerIcon;
+    default:
+      return grayTransformerIcon;
+  }
+};
+
+const getIconForCliente = (cliente: Cliente): L.DivIcon => {
+  if (!cliente.estado) return grayIcon;
+
+  switch (cliente.estado.valor) {
     case 'Identificado':
       return greenIcon;
     case 'No identificado':
       return redIcon;
+    case 'Otro transformador':
+      return orangeIcon;
     default:
       return grayIcon;
   }
@@ -44,10 +63,37 @@ function MapEvents() {
 }
 
 export function MapBase({ transformers }: MapBaseProps) {
-  // Log para verificar que los datos están llegando correctamente
+  // Log detallado para verificar que los datos están llegando correctamente
   useEffect(() => {
-    console.log('Transformers recibidos:', transformers);
+    console.log('Transformers recibidos (cantidad):', transformers?.length || 0);
+    if (transformers && transformers.length > 0) {
+      console.log('Ejemplo de primer transformador:', JSON.stringify(transformers[0], null, 2));
+      console.log('Coordenadas del primer transformador:', 
+        transformers[0].coordenadas_transformador ? 
+        `lat: ${transformers[0].coordenadas_transformador.lat}, lon: ${transformers[0].coordenadas_transformador.lon}` : 
+        'No tiene coordenadas');
+      
+      // Verificar si hay clientes
+      const primerTransformador = transformers[0];
+      if (primerTransformador.clientes && primerTransformador.clientes.length > 0) {
+        console.log('Cantidad de clientes del primer transformador:', primerTransformador.clientes.length);
+        console.log('Ejemplo de primer cliente:', JSON.stringify(primerTransformador.clientes[0], null, 2));
+      } else {
+        console.log('El primer transformador no tiene clientes');
+      }
+    } else {
+      console.log('No se recibieron transformadores');
+    }
   }, [transformers]);
+
+  // Verificar si hay transformadores con coordenadas válidas
+  const validTransformers = transformers?.filter(t => 
+    t.coordenadas_transformador && 
+    typeof t.coordenadas_transformador.lat === 'number' && 
+    typeof t.coordenadas_transformador.lon === 'number'
+  ) || [];
+  
+  console.log('Transformadores con coordenadas válidas:', validTransformers.length);
 
   return (
     <div className="w-full h-full" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
@@ -90,33 +136,84 @@ export function MapBase({ transformers }: MapBaseProps) {
               url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
             />
           </LayersControl.BaseLayer>
+          
+          {/* Capas superpuestas */}
+          <LayersControl.Overlay checked name="Transformadores">
+            <LayerGroup>
+              {validTransformers.length > 0 ? (
+                validTransformers.map((transformer) => (
+                  <Marker
+                    key={transformer.id}
+                    position={[
+                      transformer.coordenadas_transformador.lat,
+                      transformer.coordenadas_transformador.lon,
+                    ]}
+                    icon={getIconForTransformer(transformer)}
+                  >
+                    <Popup>
+                      <div className="text-xs">
+                        <h3 className="font-bold mb-1">Transformador</h3>
+                        <p><b>ID:</b> {transformer.id_transformador}</p>
+                        <p><b>Capacidad:</b> {transformer.capacidad}</p>
+                        <p><b>Estado:</b> {transformer.estado?.valor || 'Sin estado'}</p>
+                        <p><b>Clientes asociados:</b> {transformer.clientes_asociados || 0}</p>
+                      </div>
+                    </Popup>
+                  </Marker>
+                ))
+              ) : null}
+            </LayerGroup>
+          </LayersControl.Overlay>
+          
+          <LayersControl.Overlay checked name="Clientes">
+            <LayerGroup>
+              {validTransformers.length > 0 ? (
+                validTransformers.flatMap((transformer) => 
+                  transformer.clientes
+                    ? transformer.clientes
+                      .filter(cliente => 
+                        cliente.coordenadas_cliente && 
+                        typeof cliente.coordenadas_cliente.lat === 'number' && 
+                        typeof cliente.coordenadas_cliente.lon === 'number'
+                      )
+                      .map((cliente, idx) => (
+                        <Marker
+                          key={`${transformer.id}-cliente-${idx}`}
+                          position={[
+                            cliente.coordenadas_cliente.lat,
+                            cliente.coordenadas_cliente.lon,
+                          ]}
+                          icon={getIconForCliente(cliente)}
+                        >
+                          <Popup>
+                            <div className="text-xs">
+                              <h3 className="font-bold mb-1">Cliente</h3>
+                              <p><b>Nombre:</b> {cliente.nombre}</p>
+                              <p><b>Dirección:</b> {cliente.direccion}</p>
+                              <p><b>Medidor:</b> {cliente.medidor}</p>
+                              <p><b>Estado:</b> {cliente.estado?.valor || 'Sin estado'}</p>
+                              <p className="mt-1"><b>Transformador:</b> {transformer.id_transformador}</p>
+                            </div>
+                          </Popup>
+                        </Marker>
+                      ))
+                    : []
+                )
+              ) : null}
+            </LayerGroup>
+          </LayersControl.Overlay>
         </LayersControl>
 
         {/* Componente que captura eventos del mapa */}
         <MapEvents />
-
-        {transformers && transformers.length > 0 ? (
-          transformers.map((transformer) => (
-            <Marker
-              key={transformer.id}
-              position={[
-                transformer.coordenadas_transformador.lat,
-                transformer.coordenadas_transformador.lon,
-              ]}
-              icon={getIconForTransformer(transformer)}
-            >
-              <Popup>
-                <b>ID:</b> {transformer.id_transformador} <br />
-                <b>Capacidad:</b> {transformer.capacidad} <br />
-                <b>Estado:</b> {transformer.estado?.valor || 'Sin estado'}
-              </Popup>
-            </Marker>
-          ))
-        ) : (
-          <div className="leaflet-control leaflet-bar p-2 bg-white">
-            No hay transformadores para mostrar
+        
+        {/* Mensaje de depuración en el mapa */}
+        <div className="leaflet-bottom leaflet-left">
+          <div className="leaflet-control leaflet-bar bg-white p-2 m-2 text-xs">
+            Total transformadores: {transformers?.length || 0}<br />
+            Con coordenadas válidas: {validTransformers.length}
           </div>
-        )}
+        </div>
       </MapContainer>
     </div>
   );

@@ -32,18 +32,18 @@ interface OtroTransformador {
   };
 }
 
-interface EstadoCliente {
+export interface EstadoCliente {
   valor: EstadoClienteValor;
-  fecha: string; // ISO
+  fecha: string; // ISO Date String
   coordenadas: Coordenadas;
 }
 
-interface FotosCliente {
+export interface FotosCliente {
   foto_medidor: string; // URL
   foto_fachada: string; // URL
 }
 
-interface Cliente {
+export interface Cliente {
   nombre: string;
   direccion: string;
   medidor: string;
@@ -57,7 +57,7 @@ interface Cliente {
   serie_medidor: number;
 }
 
-interface ClienteNuevo {
+export interface ClienteNuevo {
   nombre: string;
   direccion: string;
   medidor: string;
@@ -70,7 +70,7 @@ interface ClienteNuevo {
   fotos: FotosCliente;
 }
 
-interface Inspector {
+export interface Inspector {
   id: string;
   nombre: string;
   correo: string;
