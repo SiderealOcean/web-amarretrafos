@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { login } from '../auth.service';
+import { useRouter } from 'next/navigation';
 
 export function LoginForm() {
   const [email, setEmail] = useState('');
@@ -9,6 +10,7 @@ export function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -16,6 +18,8 @@ export function LoginForm() {
     setLoading(true);
     try {
       await login(email, password);
+      console.log('Login exitoso, redirigiendo...');
+      router.push('/');
     } catch (err: any) {
       setError('Credenciales incorrectas. Por favor, inténtalo de nuevo.');
       console.error(err);
