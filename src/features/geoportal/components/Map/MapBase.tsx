@@ -6,13 +6,42 @@ import {
   greenIcon, redIcon, grayIcon, orangeIcon, purpleIcon,
   greenTransformerIcon, redTransformerIcon, grayTransformerIcon 
 } from './MarkerIcon';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useGeoportal, Coordinates } from '@/features/geoportal/geoportal.store';
 import L from 'leaflet';
 
 interface MapBaseProps {
   transformers: TransformerWithId[];
 }
+
+// Crear iconos resaltados para clientes (con borde amarillo)
+const createHighlightedClientIcon = (regularIcon: L.DivIcon): L.DivIcon => {
+  // Clonar el icono original
+  const iconHtml = regularIcon.options.html;
+  if (!iconHtml) return regularIcon;
+
+  // Asegurarse de que estamos trabajando con un string
+  if (typeof iconHtml !== 'string') return regularIcon;
+
+  // Añadir un borde amarillo al SVG
+  const highlightedHtml = iconHtml.replace(
+    '<svg',
+    '<svg filter="drop-shadow(0 0 4px #FFD700)"'
+  );
+
+  return L.divIcon({
+    ...regularIcon.options,
+    html: highlightedHtml,
+    className: regularIcon.options.className + ' highlighted-marker',
+  });
+};
+
+// Precalcular los íconos resaltados
+const highlightedGreenIcon = createHighlightedClientIcon(greenIcon);
+const highlightedRedIcon = createHighlightedClientIcon(redIcon);
+const highlightedOrangeIcon = createHighlightedClientIcon(orangeIcon);
+const highlightedPurpleIcon = createHighlightedClientIcon(purpleIcon);
+const highlightedGrayIcon = createHighlightedClientIcon(grayIcon);
 
 const getIconForTransformer = (transformer: TransformerWithId): L.DivIcon => {
   if (!transformer.estado) return grayTransformerIcon;
@@ -27,18 +56,18 @@ const getIconForTransformer = (transformer: TransformerWithId): L.DivIcon => {
   }
 };
 
-const getIconForCliente = (cliente: Cliente): L.DivIcon => {
-  if (!cliente.estado) return grayIcon;
+const getIconForCliente = (cliente: Cliente, highlighted: boolean): L.DivIcon => {
+  if (!cliente.estado) return highlighted ? highlightedGrayIcon : grayIcon;
 
   switch (cliente.estado.valor) {
     case 'Identificado':
-      return greenIcon;
+      return highlighted ? highlightedGreenIcon : greenIcon;
     case 'No identificado':
-      return redIcon;
+      return highlighted ? highlightedRedIcon : redIcon;
     case 'Otro transformador':
-      return orangeIcon;
+      return highlighted ? highlightedOrangeIcon : orangeIcon;
     default:
-      return grayIcon;
+      return highlighted ? highlightedGrayIcon : grayIcon;
   }
 };
 
@@ -95,6 +124,9 @@ export function MapBase({ transformers }: MapBaseProps) {
   
   console.log('Transformadores con coordenadas válidas:', validTransformers.length);
 
+  // Estado para saber si el mouse está sobre un transformador
+  const [highlightedTransformerId, setHighlightedTransformerId] = useState<string | null>(null);
+
   return (
     <div className="w-full h-full" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
       <MapContainer
@@ -149,6 +181,10 @@ export function MapBase({ transformers }: MapBaseProps) {
                       transformer.coordenadas_transformador.lon,
                     ]}
                     icon={getIconForTransformer(transformer)}
+                    eventHandlers={{
+                      mouseover: () => setHighlightedTransformerId(transformer.id),
+                      mouseout: () => setHighlightedTransformerId(null)
+                    }}
                   >
                     <Popup>
                       <div className="text-xs">
@@ -183,7 +219,7 @@ export function MapBase({ transformers }: MapBaseProps) {
                             cliente.coordenadas_cliente.lat,
                             cliente.coordenadas_cliente.lon,
                           ]}
-                          icon={getIconForCliente(cliente)}
+                          icon={getIconForCliente(cliente, highlightedTransformerId === transformer.id)}
                         >
                           <Popup>
                             <div className="text-xs">
