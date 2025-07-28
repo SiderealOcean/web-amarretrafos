@@ -100,7 +100,7 @@ export function TransformerSearch({ mapRef }: TransformerSearchProps) {
   };
 
   return (
-    <div className="absolute top-3 left-16 z-40">
+    <div className="absolute top-3 left-3 z-[1001]">
       {/* Botón de búsqueda */}
       {!isOpen ? (
         <button

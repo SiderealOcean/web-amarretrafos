@@ -1,6 +1,6 @@
 'use client';
 
-import { MapContainer, TileLayer, Marker, Popup, useMapEvents, LayersControl, LayerGroup, ZoomControl } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMapEvents, LayersControl, LayerGroup } from 'react-leaflet';
 import type { TransformerWithId, Cliente } from '@/types/transformer';
 import { 
   greenIcon, redIcon, grayIcon, orangeIcon, purpleIcon,
@@ -140,12 +140,9 @@ export function MapBase({ transformers }: MapBaseProps) {
           zoom={7}
           scrollWheelZoom={true}
           style={{ height: '100%', width: '100%' }}
-          zoomControl={false} // Desactivamos el control de zoom por defecto para posicionarlo junto al buscador
+          zoomControl={false} // Desactivamos el control de zoom por defecto
           ref={mapRef}
         >
-          {/* Control de zoom */}
-          <ZoomControl position="topleft" />
-          
           {/* Control de capas para seleccionar diferentes fondos de mapa */}
           <LayersControl position="topright">
             {/* Capa base OpenStreetMap */}
@@ -266,9 +263,30 @@ export function MapBase({ transformers }: MapBaseProps) {
       
       {/* Capa de controles por encima del mapa con z-index superior */}
       <div className="absolute inset-0 z-[1000] pointer-events-none">
-        {/* El buscador necesita recibir eventos de puntero */}
+        {/* Controles que necesitan recibir eventos de puntero */}
         <div className="pointer-events-auto">
-          <TransformerSearch mapRef={mapRef} />
+          {/* Buscador en posición fija */}
+          <div className="absolute top-3 left-3">
+            <TransformerSearch mapRef={mapRef} />
+          </div>
+          
+          {/* Control de zoom personalizado debajo del buscador */}
+          <div className="absolute top-20 left-[25px] bg-white rounded-md shadow-md">
+            <button 
+              onClick={() => mapRef.current?.zoomIn()} 
+              className="flex items-center justify-center w-8 h-8 hover:bg-gray-100 border-b border-gray-200"
+              aria-label="Acercar"
+            >
+              <span className="text-xl font-bold">+</span>
+            </button>
+            <button 
+              onClick={() => mapRef.current?.zoomOut()} 
+              className="flex items-center justify-center w-8 h-8 hover:bg-gray-100"
+              aria-label="Alejar"
+            >
+              <span className="text-xl font-bold">−</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
