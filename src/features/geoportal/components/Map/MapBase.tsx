@@ -1,14 +1,15 @@
 'use client';
 
-import { MapContainer, TileLayer, Marker, Popup, useMapEvents, LayersControl, LayerGroup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMapEvents, LayersControl, LayerGroup, ZoomControl } from 'react-leaflet';
 import type { TransformerWithId, Cliente } from '@/types/transformer';
 import { 
   greenIcon, redIcon, grayIcon, orangeIcon, purpleIcon,
   greenTransformerIcon, redTransformerIcon, grayTransformerIcon 
 } from './MarkerIcon';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useGeoportal, Coordinates } from '@/features/geoportal/geoportal.store';
 import L from 'leaflet';
+import { TransformerSearch } from '../Search/TransformerSearch';
 
 interface MapBaseProps {
   transformers: TransformerWithId[];
@@ -127,130 +128,149 @@ export function MapBase({ transformers }: MapBaseProps) {
   // Estado para saber si el mouse está sobre un transformador
   const [highlightedTransformerId, setHighlightedTransformerId] = useState<string | null>(null);
 
+  // Referencia al mapa para controlar la navegación desde el buscador
+  const mapRef = useRef<L.Map | null>(null);
+  
   return (
-    <div className="w-full h-full" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
-      <MapContainer
-        center={[14.634915, -87.719727]} // Coordenadas de Honduras (centradas en el país)
-        zoom={7}
-        scrollWheelZoom={true}
-        style={{ height: '100%', width: '100%' }}
-      >
-        {/* Control de capas para seleccionar diferentes fondos de mapa */}
-        <LayersControl position="topright">
-          {/* Capa base OpenStreetMap */}
-          <LayersControl.BaseLayer checked name="OpenStreetMap">
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-          </LayersControl.BaseLayer>
+    <div className="relative w-full h-full">
+      {/* Mapa en posición absoluta */}
+      <div className="absolute inset-0 z-0">
+        <MapContainer
+          center={[14.634915, -87.719727]} // Coordenadas de Honduras (centradas en el país)
+          zoom={7}
+          scrollWheelZoom={true}
+          style={{ height: '100%', width: '100%' }}
+          zoomControl={false} // Desactivamos el control de zoom por defecto para posicionarlo junto al buscador
+          ref={mapRef}
+        >
+          {/* Control de zoom */}
+          <ZoomControl position="topleft" />
           
-          {/* Capa base Satelital (ESRI) */}
-          <LayersControl.BaseLayer name="Satelital">
-            <TileLayer
-              attribution='Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
-              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-            />
-          </LayersControl.BaseLayer>
-          
-          {/* Capa base Híbrida (Google) */}
-          <LayersControl.BaseLayer name="Híbrido">
-            <TileLayer
-              attribution='&copy; Google Maps'
-              url="https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}"
-            />
-          </LayersControl.BaseLayer>
-          
-          {/* Capa alternativa Topográfica */}
-          <LayersControl.BaseLayer name="Topográfico">
-            <TileLayer
-              attribution='Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)'
-              url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
-            />
-          </LayersControl.BaseLayer>
-          
-          {/* Capas superpuestas */}
-          <LayersControl.Overlay checked name="Transformadores">
-            <LayerGroup>
-              {validTransformers.length > 0 ? (
-                validTransformers.map((transformer) => (
-                  <Marker
-                    key={transformer.id}
-                    position={[
-                      transformer.coordenadas_transformador.lat,
-                      transformer.coordenadas_transformador.lon,
-                    ]}
-                    icon={getIconForTransformer(transformer)}
-                    eventHandlers={{
-                      mouseover: () => setHighlightedTransformerId(transformer.id),
-                      mouseout: () => setHighlightedTransformerId(null)
-                    }}
-                  >
-                    <Popup>
-                      <div className="text-xs">
-                        <h3 className="font-bold mb-1">Transformador</h3>
-                        <p><b>ID:</b> {transformer.id_transformador}</p>
-                        <p><b>Capacidad:</b> {transformer.capacidad}</p>
-                        <p><b>Estado:</b> {transformer.estado?.valor || 'Sin estado'}</p>
-                        <p><b>Clientes asociados:</b> {transformer.clientes_asociados || 0}</p>
-                      </div>
-                    </Popup>
-                  </Marker>
-                ))
-              ) : null}
-            </LayerGroup>
-          </LayersControl.Overlay>
-          
-          <LayersControl.Overlay checked name="Clientes">
-            <LayerGroup>
-              {validTransformers.length > 0 ? (
-                validTransformers.flatMap((transformer) => 
-                  transformer.clientes
-                    ? transformer.clientes
-                      .filter(cliente => 
-                        cliente.coordenadas_cliente && 
-                        typeof cliente.coordenadas_cliente.lat === 'number' && 
-                        typeof cliente.coordenadas_cliente.lon === 'number'
-                      )
-                      .map((cliente, idx) => (
-                        <Marker
-                          key={`${transformer.id}-cliente-${idx}`}
-                          position={[
-                            cliente.coordenadas_cliente.lat,
-                            cliente.coordenadas_cliente.lon,
-                          ]}
-                          icon={getIconForCliente(cliente, highlightedTransformerId === transformer.id)}
-                        >
-                          <Popup>
-                            <div className="text-xs">
-                              <h3 className="font-bold mb-1">Cliente</h3>
-                              <p><b>Nombre:</b> {cliente.nombre}</p>
-                              <p><b>Dirección:</b> {cliente.direccion}</p>
-                              <p><b>Medidor:</b> {cliente.medidor}</p>
-                              <p><b>Estado:</b> {cliente.estado?.valor || 'Sin estado'}</p>
-                              <p className="mt-1"><b>Transformador:</b> {transformer.id_transformador}</p>
-                            </div>
-                          </Popup>
-                        </Marker>
-                      ))
-                    : []
-                )
-              ) : null}
-            </LayerGroup>
-          </LayersControl.Overlay>
-        </LayersControl>
+          {/* Control de capas para seleccionar diferentes fondos de mapa */}
+          <LayersControl position="topright">
+            {/* Capa base OpenStreetMap */}
+            <LayersControl.BaseLayer checked name="OpenStreetMap">
+              <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              />
+            </LayersControl.BaseLayer>
+            
+            {/* Capa base Satelital (ESRI) */}
+            <LayersControl.BaseLayer name="Satelital">
+              <TileLayer
+                attribution='Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+                url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+              />
+            </LayersControl.BaseLayer>
+            
+            {/* Capa base Híbrida (Google) */}
+            <LayersControl.BaseLayer name="Híbrido">
+              <TileLayer
+                attribution='&copy; Google Maps'
+                url="https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}"
+              />
+            </LayersControl.BaseLayer>
+            
+            {/* Capa alternativa Topográfica */}
+            <LayersControl.BaseLayer name="Topográfico">
+              <TileLayer
+                attribution='Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)'
+                url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
+              />
+            </LayersControl.BaseLayer>
+            
+            {/* Capas superpuestas */}
+            <LayersControl.Overlay checked name="Transformadores">
+              <LayerGroup>
+                {validTransformers.length > 0 ? (
+                  validTransformers.map((transformer) => (
+                    <Marker
+                      key={transformer.id}
+                      position={[
+                        transformer.coordenadas_transformador.lat,
+                        transformer.coordenadas_transformador.lon,
+                      ]}
+                      icon={getIconForTransformer(transformer)}
+                      eventHandlers={{
+                        mouseover: () => setHighlightedTransformerId(transformer.id),
+                        mouseout: () => setHighlightedTransformerId(null)
+                      }}
+                    >
+                      <Popup>
+                        <div className="text-xs">
+                          <h3 className="font-bold mb-1">Transformador</h3>
+                          <p><b>ID:</b> {transformer.id_transformador}</p>
+                          <p><b>Capacidad:</b> {transformer.capacidad}</p>
+                          <p><b>Estado:</b> {transformer.estado?.valor || 'Sin estado'}</p>
+                          <p><b>Clientes asociados:</b> {transformer.clientes_asociados || 0}</p>
+                        </div>
+                      </Popup>
+                    </Marker>
+                  ))
+                ) : null}
+              </LayerGroup>
+            </LayersControl.Overlay>
+            
+            <LayersControl.Overlay checked name="Clientes">
+              <LayerGroup>
+                {validTransformers.length > 0 ? (
+                  validTransformers.flatMap((transformer) => 
+                    transformer.clientes
+                      ? transformer.clientes
+                        .filter(cliente => 
+                          cliente.coordenadas_cliente && 
+                          typeof cliente.coordenadas_cliente.lat === 'number' && 
+                          typeof cliente.coordenadas_cliente.lon === 'number'
+                        )
+                        .map((cliente, idx) => (
+                          <Marker
+                            key={`${transformer.id}-cliente-${idx}`}
+                            position={[
+                              cliente.coordenadas_cliente.lat,
+                              cliente.coordenadas_cliente.lon,
+                            ]}
+                            icon={getIconForCliente(cliente, highlightedTransformerId === transformer.id)}
+                          >
+                            <Popup>
+                              <div className="text-xs">
+                                <h3 className="font-bold mb-1">Cliente</h3>
+                                <p><b>Nombre:</b> {cliente.nombre}</p>
+                                <p><b>Dirección:</b> {cliente.direccion}</p>
+                                <p><b>Medidor:</b> {cliente.medidor}</p>
+                                <p><b>Estado:</b> {cliente.estado?.valor || 'Sin estado'}</p>
+                                <p className="mt-1"><b>Transformador:</b> {transformer.id_transformador}</p>
+                              </div>
+                            </Popup>
+                          </Marker>
+                        ))
+                      : []
+                  )
+                ) : null}
+              </LayerGroup>
+            </LayersControl.Overlay>
+          </LayersControl>
 
-        {/* Componente que captura eventos del mapa */}
-        <MapEvents />
-        
-        {/* Mensaje de depuración en el mapa */}
-        <div className="leaflet-bottom leaflet-left">
-          <div className="leaflet-control leaflet-bar bg-white p-2 m-2 text-xs">
-            Total transformadores: {transformers?.length || 0}<br />
-            Con coordenadas válidas: {validTransformers.length}
+          {/* Componente que captura eventos del mapa */}
+          <MapEvents />
+          
+          {/* Mensaje de depuración en el mapa */}
+          <div className="leaflet-bottom leaflet-left">
+            <div className="leaflet-control leaflet-bar bg-white p-2 m-2 text-xs">
+              Total transformadores: {transformers?.length || 0}<br />
+              Con coordenadas válidas: {validTransformers.length}
+            </div>
           </div>
+        </MapContainer>
+      </div>
+      
+      {/* Capa de controles por encima del mapa con z-index superior */}
+      <div className="absolute inset-0 z-[1000] pointer-events-none">
+        {/* El buscador necesita recibir eventos de puntero */}
+        <div className="pointer-events-auto">
+          <TransformerSearch mapRef={mapRef} />
         </div>
-      </MapContainer>
+      </div>
     </div>
   );
 }

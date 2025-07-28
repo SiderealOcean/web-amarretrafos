@@ -1,5 +1,5 @@
 import { db } from '@/lib/firebase/config';
-import { collection, getDocs, query, limit } from 'firebase/firestore';
+import { collection, getDocs, query, limit, where } from 'firebase/firestore';
 import type { Transformer, TransformerWithId } from '@/types/transformer';
 
 /**
@@ -57,5 +57,37 @@ export const getTransformers = async (): Promise<TransformerWithId[]> => {
   } catch (error) {
     console.error('Error al obtener transformadores de Firestore:', error);
     return [];
+  }
+};
+
+/**
+ * Busca un transformador por su ID en la colección 'transformadores'.
+ * @param transformerId El ID del transformador a buscar
+ * @returns El transformador encontrado o null si no existe
+ */
+export const getTransformerById = async (transformerId: string): Promise<TransformerWithId | null> => {
+  try {
+    console.log('Buscando transformador por ID:', transformerId);
+    
+    // Primero intentamos buscar en la lista de transformadores cargados en memoria
+    // para evitar consultas innecesarias a Firestore
+    const transformers = await getTransformers();
+    const transformer = transformers.find(
+      t => t.id_transformador === transformerId || t.id === transformerId
+    );
+    
+    if (transformer) {
+      console.log('Transformador encontrado en caché local:', transformer.id);
+      return transformer;
+    }
+    
+    // Si no se encuentra en caché, podríamos implementar aquí una búsqueda directa a Firestore
+    // utilizando where('id_transformador', '==', transformerId)
+    
+    console.log('Transformador no encontrado');
+    return null;
+  } catch (error) {
+    console.error('Error al buscar transformador por ID:', error);
+    return null;
   }
 };
