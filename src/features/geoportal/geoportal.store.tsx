@@ -9,6 +9,13 @@ export interface Coordinates {
   lng: number;
 }
 
+// Tipo para el estado del panel de detalles
+interface DetailPanelState {
+  isOpen: boolean;
+  width: number;
+  selectedClientId: string | null;
+}
+
 interface GeoportalState {
   selectedTransformer: TransformerWithId | null;
   setSelectedTransformer: (transformer: TransformerWithId | null) => void;
@@ -16,6 +23,12 @@ interface GeoportalState {
   setCursorCoordinates: (coordinates: Coordinates | null) => void;
   mapScale: string;
   setMapScale: (scale: string) => void;
+  // Nuevas propiedades para el panel de detalles
+  detailPanel: DetailPanelState;
+  openDetailPanel: (transformerId: string) => void;
+  closeDetailPanel: () => void;
+  resizeDetailPanel: (width: number) => void;
+  selectClient: (clientId: string | null) => void;
 }
 
 const GeoportalContext = createContext<GeoportalState | undefined>(undefined);
@@ -25,6 +38,47 @@ export function GeoportalProvider({ children }: { children: ReactNode }) {
     useState<TransformerWithId | null>(null);
   const [cursorCoordinates, setCursorCoordinates] = useState<Coordinates | null>(null);
   const [mapScale, setMapScale] = useState<string>("1:24.951");
+  // Estado para el panel de detalles
+  const [detailPanel, setDetailPanel] = useState<DetailPanelState>({
+    isOpen: false,
+    width: 400, // Ancho inicial
+    selectedClientId: null
+  });
+
+  // Funciones para el panel de detalles
+  const openDetailPanel = (transformerId: string) => {
+    // Asumimos que setSelectedTransformer se encargará de cargar el transformador
+    // basado en el ID, posiblemente a través de un servicio
+    setDetailPanel({
+      ...detailPanel,
+      isOpen: true,
+      selectedClientId: null
+    });
+  };
+
+  const closeDetailPanel = () => {
+    setDetailPanel({
+      ...detailPanel,
+      isOpen: false,
+      selectedClientId: null
+    });
+  };
+
+  const resizeDetailPanel = (width: number) => {
+    // Limitamos el ancho entre 300px y 600px
+    const newWidth = Math.max(300, Math.min(600, width));
+    setDetailPanel({
+      ...detailPanel,
+      width: newWidth
+    });
+  };
+
+  const selectClient = (clientId: string | null) => {
+    setDetailPanel({
+      ...detailPanel,
+      selectedClientId: clientId
+    });
+  };
 
   const value = {
     selectedTransformer,
@@ -32,7 +86,13 @@ export function GeoportalProvider({ children }: { children: ReactNode }) {
     cursorCoordinates,
     setCursorCoordinates,
     mapScale,
-    setMapScale
+    setMapScale,
+    // Nuevas propiedades y funciones para el panel de detalles
+    detailPanel,
+    openDetailPanel,
+    closeDetailPanel,
+    resizeDetailPanel,
+    selectClient
   };
 
   return (

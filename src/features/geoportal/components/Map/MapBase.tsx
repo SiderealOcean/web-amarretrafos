@@ -10,6 +10,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useGeoportal, Coordinates } from '@/features/geoportal/geoportal.store';
 import L from 'leaflet';
 import { TransformerSearch } from '../Search/TransformerSearch';
+import DetailPanel from '../DetailPanel';
 
 interface MapBaseProps {
   transformers: TransformerWithId[];
@@ -131,6 +132,15 @@ export function MapBase({ transformers }: MapBaseProps) {
   // Referencia al mapa para controlar la navegación desde el buscador
   const mapRef = useRef<L.Map | null>(null);
   
+  // Obtener funciones del store para el panel de detalles
+  const { setSelectedTransformer, openDetailPanel } = useGeoportal();
+  
+  // Función para manejar el clic en un transformador
+  const handleTransformerClick = (transformer: TransformerWithId) => {
+    setSelectedTransformer(transformer);
+    openDetailPanel(transformer.id);
+  };
+  
   return (
     <div className="relative w-full h-full">
       {/* Mapa en posición absoluta */}
@@ -191,7 +201,8 @@ export function MapBase({ transformers }: MapBaseProps) {
                       icon={getIconForTransformer(transformer)}
                       eventHandlers={{
                         mouseover: () => setHighlightedTransformerId(transformer.id),
-                        mouseout: () => setHighlightedTransformerId(null)
+                        mouseout: () => setHighlightedTransformerId(null),
+                        click: () => handleTransformerClick(transformer)
                       }}
                     >
                       <Popup>
@@ -289,6 +300,9 @@ export function MapBase({ transformers }: MapBaseProps) {
           </div>
         </div>
       </div>
+      
+      {/* Panel de detalles */}
+      <DetailPanel />
     </div>
   );
 }
