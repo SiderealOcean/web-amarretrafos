@@ -41,7 +41,7 @@ export function GeoportalProvider({ children }: { children: ReactNode }) {
   // Estado para el panel de detalles
   const [detailPanel, setDetailPanel] = useState<DetailPanelState>({
     isOpen: false,
-    width: 400, // Ancho inicial
+    width: 25, // Ahora usaremos este valor como porcentaje
     selectedClientId: null
   });
 

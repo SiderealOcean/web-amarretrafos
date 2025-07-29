@@ -133,12 +133,12 @@ export function MapBase({ transformers }: MapBaseProps) {
   const mapRef = useRef<L.Map | null>(null);
   
   // Obtener funciones del store para el panel de detalles
-  const { setSelectedTransformer, openDetailPanel } = useGeoportal();
+  const { setSelectedTransformer, openDetailPanel, selectedTransformer } = useGeoportal();
   
   // Función para manejar el clic en un transformador
   const handleTransformerClick = (transformer: TransformerWithId) => {
     setSelectedTransformer(transformer);
-    openDetailPanel(transformer.id);
+    openDetailPanel(transformer.id_transformador);
   };
   
   return (
@@ -205,15 +205,18 @@ export function MapBase({ transformers }: MapBaseProps) {
                         click: () => handleTransformerClick(transformer)
                       }}
                     >
-                      <Popup>
-                        <div className="text-xs">
-                          <h3 className="font-bold mb-1">Transformador</h3>
-                          <p><b>ID:</b> {transformer.id_transformador}</p>
-                          <p><b>Capacidad:</b> {transformer.capacidad}</p>
-                          <p><b>Estado:</b> {transformer.estado?.valor || 'Sin estado'}</p>
-                          <p><b>Clientes asociados:</b> {transformer.clientes_asociados || 0}</p>
-                        </div>
-                      </Popup>
+                      {/* Solo mostrar el popup cuando NO sea el transformador seleccionado */}
+                      {(!selectedTransformer || selectedTransformer.id !== transformer.id) && (
+                        <Popup>
+                          <div className="text-xs">
+                            <h3 className="font-bold mb-1">Transformador</h3>
+                            <p><b>ID:</b> {transformer.id_transformador}</p>
+                            <p><b>Capacidad:</b> {transformer.capacidad}</p>
+                            <p><b>Estado:</b> {transformer.estado?.valor || 'Sin estado'}</p>
+                            <p><b>Clientes asociados:</b> {transformer.clientes_asociados || 0}</p>
+                          </div>
+                        </Popup>
+                      )}
                     </Marker>
                   ))
                 ) : null}

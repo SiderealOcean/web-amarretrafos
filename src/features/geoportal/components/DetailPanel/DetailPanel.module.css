@@ -1,12 +1,13 @@
 .detailPanel {
-  position: fixed;
+  position: absolute;
   top: 0;
   right: 0;
-  height: 100vh;
+  bottom: 0;
+  height: 100%; /* Altura completa del contenedor padre (mapa) */
   background-color: #ffffff;
   box-shadow: -2px 0 10px rgba(0,0,0,0.15);
   border-radius: 8px 0 0 8px;
-  z-index: 1000;
+  z-index: 10; /* Un valor menor para que esté por encima del mapa pero por debajo de header/footer */
   display: flex;
   flex-direction: column;
   animation: slideIn 300ms ease;
@@ -83,7 +84,30 @@
 .panelContent {
   flex: 1;
   overflow-y: auto;
-  padding: 16px;
+  padding: 12px;
+  /* Asegurar que el contenido no se oculte detrás de la barra de desplazamiento */
+  padding-right: 8px;
+  /* Espaciado para la barra de desplazamiento */
+  margin-right: 4px;
+}
+
+/* Estilo personalizado para la barra de desplazamiento */
+.panelContent::-webkit-scrollbar {
+  width: 6px;
+}
+
+.panelContent::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.panelContent::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.panelContent::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
 }
 
 .section {
@@ -255,10 +279,34 @@
 /* Media queries para responsive */
 @media (max-width: 768px) {
   .detailPanel {
-    width: 90% !important; /* Ignora el ancho dinámico en móviles */
+    top: 40px;
+    bottom: 20px;
+    max-height: calc(100vh - 60px);
+    width: 90% !important; /* Sobrescribe el ancho en móviles */
+    right: 0;
+    left: auto;
+  }
+  
+  .panelHeader {
+    padding: 12px;
+  }
+  
+  .title {
+    font-size: 1.1rem;
   }
   
   .infoGrid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .detailPanel {
+    width: 100% !important;
+    border-radius: 0;
+  }
+  
+  .panelContent {
+    padding: 8px;
   }
 }

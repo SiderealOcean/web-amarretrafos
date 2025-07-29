@@ -58,7 +58,7 @@ export default function DetailPanel() {
     <div 
       ref={panelRef}
       className={styles.detailPanel} 
-      style={{ width: `${detailPanel.width}px` }}
+      style={{ width: `${detailPanel.width}%` }}
     >
       <div ref={resizeHandleRef} className={styles.resizeHandle} />
       
