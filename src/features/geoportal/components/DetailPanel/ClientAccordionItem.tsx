@@ -52,7 +52,7 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
                 ? styles.statusNuevoIdentificado
                 : styles[`status${estado.valor.replace(/\s+/g, '')}`]
             }`}>
-              {estado.valor}
+              {isClienteNuevo && estado.valor === "Identificado" ? "Nuevo" : estado.valor}
             </span>
           ) : (
             <span className={`${styles.statusBadge} ${styles.statusSinEstado}`}>
