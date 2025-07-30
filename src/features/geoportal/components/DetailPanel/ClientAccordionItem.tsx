@@ -24,7 +24,19 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
     (!exists(client.clave) && !exists(client.consumo) && !exists(client.anomalia) && exists(client.estado?.valor));
 
   // Si es cliente nuevo con estado eliminado, no mostrar nada
-  if (isClienteNuevo && estado?.valor === "eliminado") {
+  // Comprobamos múltiples formatos posibles de "eliminado"
+  if (isClienteNuevo && estado && 
+      (estado.valor === "eliminado" || 
+       estado.valor?.toLowerCase() === "eliminado" || 
+       estado.valor?.trim().toLowerCase() === "eliminado")) {
+    return null;
+  }
+  
+  // Para clientes regulares, también verificamos si tienen estado eliminado
+  if (estado && 
+      (estado.valor === "eliminado" || 
+       estado.valor?.toLowerCase() === "eliminado" || 
+       estado.valor?.trim().toLowerCase() === "eliminado")) {
     return null;
   }
 
@@ -247,9 +259,19 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
                         <span>{new Date(client.estado.fecha).toLocaleDateString()}</span>
                       </div>
                     )}
+                    {/* Coordenadas del cliente nuevo */}
+                    {exists(client.coordenadas_cliente) && (
+                      <div className={styles.infoItem}>
+                        <span className={styles.label}>Coordenadas Cliente:</span>
+                        <span>
+                          {exists(client.coordenadas_cliente.lat) ? client.coordenadas_cliente.lat.toFixed(6) : 'N/A'}, 
+                          {exists(client.coordenadas_cliente.lon) ? client.coordenadas_cliente.lon.toFixed(6) : 'N/A'}
+                        </span>
+                      </div>
+                    )}
                     {exists(client.estado?.coordenadas) && (
                       <div className={styles.infoItem}>
-                        <span className={styles.label}>Coordenadas:</span>
+                        <span className={styles.label}>Coordenadas Estado:</span>
                         <span>
                           {exists(client.estado.coordenadas.lat) ? client.estado.coordenadas.lat.toFixed(6) : 'N/A'}, 
                           {exists(client.estado.coordenadas.lon) ? client.estado.coordenadas.lon.toFixed(6) : 'N/A'}
