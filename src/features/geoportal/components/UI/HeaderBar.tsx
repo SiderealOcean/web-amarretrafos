@@ -9,11 +9,11 @@ export function HeaderBar() {
       <div className="flex items-center">
         <div className="mr-2">
           <Image 
-            src="/globe.svg" 
-            alt="Logo" 
+            src="/icono_pnrp_amarre.png"
+            alt="Logo PNRP Amarretrafos" 
             width={40} 
             height={40} 
-            className="rounded-sm"
+            className="rounded-sm object-contain"
           />
         </div>
         <h1 className="text-xl font-bold">Geoportal Amarretrafos</h1>
