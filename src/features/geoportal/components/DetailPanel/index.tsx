@@ -1,8 +1,10 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useGeoportal } from '@/features/geoportal/geoportal.store';
 import styles from './DetailPanel.module.css';
+import ClientAccordionItem from './ClientAccordionItem';
+import ImageWithFallback from './ImageWithFallback';
 
 export default function DetailPanel() {
   const { 
@@ -12,6 +14,16 @@ export default function DetailPanel() {
   } = useGeoportal();
   
   const panelRef = useRef<HTMLDivElement>(null);
+  const [openClientId, setOpenClientId] = useState<string | null>(null);
+  const [openNewClientId, setOpenNewClientId] = useState<string | null>(null);
+
+  const handleClientClick = (clientId: string) => {
+    setOpenClientId(prevId => (prevId === clientId ? null : clientId));
+  };
+
+  const handleNewClientClick = (newClientId: string) => {
+    setOpenNewClientId(prevId => (prevId === newClientId ? null : newClientId));
+  };
   
   // Si el panel no está abierto o no hay transformador seleccionado, no renderizar
   if (!detailPanel.isOpen || !selectedTransformer) return null;
@@ -108,7 +120,7 @@ export default function DetailPanel() {
                   <div className={styles.photosGrid}>
                     {selectedTransformer.fotos_transformador.foto_transformador && (
                       <div className={styles.photoItem}>
-                        <img 
+                        <ImageWithFallback 
                           src={selectedTransformer.fotos_transformador.foto_transformador} 
                           alt="Transformador" 
                           className={styles.thumbnail}
@@ -118,7 +130,7 @@ export default function DetailPanel() {
                     )}
                     {selectedTransformer.fotos_transformador.foto_medidor && (
                       <div className={styles.photoItem}>
-                        <img 
+                        <ImageWithFallback 
                           src={selectedTransformer.fotos_transformador.foto_medidor} 
                           alt="Medidor" 
                           className={styles.thumbnail}
@@ -128,7 +140,7 @@ export default function DetailPanel() {
                     )}
                     {selectedTransformer.fotos_transformador.foto_pintado_apoyo && (
                       <div className={styles.photoItem}>
-                        <img 
+                        <ImageWithFallback 
                           src={selectedTransformer.fotos_transformador.foto_pintado_apoyo} 
                           alt="Pintado de Apoyo" 
                           className={styles.thumbnail}
@@ -143,74 +155,37 @@ export default function DetailPanel() {
           )}
         </div>
         
-        {/* Sección de clientes */}
         <div className={styles.section}>
           <h3 className={styles.sectionTitle}>
             Clientes ({selectedTransformer.clientes?.length || 0})
           </h3>
-          {/* Aquí irá la tabla de clientes */}
-          <div className={styles.clientsTable}>
-            {/* Implementación básica de tabla */}
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Nombre</th>
-                  <th>Dirección</th>
-                  <th>Medidor</th>
-                  <th>Estado</th>
-                </tr>
-              </thead>
-              <tbody>
-                {selectedTransformer.clientes?.map((cliente, index) => (
-                  <tr key={`${cliente.medidor}-${index}`} className={styles.clientRow}>
-                    <td>{cliente.nombre}</td>
-                    <td>{cliente.direccion}</td>
-                    <td>{cliente.medidor}</td>
-                    <td>
-                      {cliente.estado ? (
-                        <span className={`${styles.statusBadge} ${styles[`status${cliente.estado.valor ? cliente.estado.valor.replace(/\s+/g, '') : 'SinEstado'}`]}`}>
-                          {cliente.estado.valor || 'Sin estado'}
-                        </span>
-                      ) : (
-                        <span className={`${styles.statusBadge} ${styles.statusSinEstado}`}>
-                          Sin estado
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className={styles.accordionContainer}>
+            {selectedTransformer.clientes?.map((client, index) => (
+              <ClientAccordionItem
+                key={`${client.medidor}-${index}`}
+                client={client}
+                isOpen={openClientId === client.medidor}
+                onClick={() => handleClientClick(client.medidor)}
+              />
+            ))}
           </div>
         </div>
-        
-        {/* Sección de clientes nuevos (si existen) */}
-        {selectedTransformer.clientes_nuevos?.length > 0 && (
+
+        {/* Sección de clientes nuevos */}
+        {selectedTransformer.clientes_nuevos && selectedTransformer.clientes_nuevos.length > 0 && (
           <div className={styles.section}>
             <h3 className={styles.sectionTitle}>
               Clientes Nuevos ({selectedTransformer.clientes_nuevos.length})
             </h3>
-            <div className={styles.clientsTable}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Nombre</th>
-                    <th>Dirección</th>
-                    <th>Medidor</th>
-                    <th>Fecha</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {selectedTransformer.clientes_nuevos.map((cliente, index) => (
-                    <tr key={`nuevo-${cliente.medidor}-${index}`} className={styles.clientRow}>
-                      <td>{cliente.nombre}</td>
-                      <td>{cliente.direccion}</td>
-                      <td>{cliente.medidor}</td>
-                      <td>{cliente.estado?.fecha ? new Date(cliente.estado.fecha).toLocaleDateString() : 'Sin fecha'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className={styles.accordionContainer}>
+              {selectedTransformer.clientes_nuevos.map((client, index) => (
+                <ClientAccordionItem
+                  key={`new-${client.medidor}-${index}`}
+                  client={client}
+                  isOpen={openNewClientId === client.medidor}
+                  onClick={() => handleNewClientClick(client.medidor)}
+                />
+              ))}
             </div>
           </div>
         )}
