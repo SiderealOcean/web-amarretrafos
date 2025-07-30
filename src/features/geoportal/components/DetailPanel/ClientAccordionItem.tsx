@@ -120,7 +120,7 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
                 )}
                 
                 {/* Otro Transformador */}
-                {exists(client.otro_transformador) && (
+                {exists(client.otro_transformador) && estado?.valor !== "Identificado" && estado?.valor !== "No identificado" && (
                   <div className={styles.subSection}>
                     <div className={styles.subTitle}>Otro Transformador</div>
                     {exists(client.otro_transformador.id_pintado_apoyo) && (
@@ -178,7 +178,7 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
                 )}
                 
                 {/* Fotos del Cliente */}
-                {exists(client.fotos) && (
+                {exists(client.fotos) && estado?.valor !== "No identificado" && estado?.valor !== "Otro transformador" && (
                   <div className={styles.subSection}>
                     <div className={styles.subTitle}>Fotos</div>
                     <div className={styles.photosGrid}>
@@ -207,7 +207,7 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
                 )}
                 
                 {/* Serie del Medidor */}
-                {exists(client.serie_medidor) && (
+                {exists(client.serie_medidor) && estado?.valor !== "No identificado" && (
                   <div className={styles.infoItem}>
                     <span className={styles.label}>Serie Medidor:</span>
                     <span>{client.serie_medidor}</span>
