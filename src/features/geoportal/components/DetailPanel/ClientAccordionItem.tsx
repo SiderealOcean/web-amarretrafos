@@ -1,6 +1,7 @@
 'use client';
 
 import styles from './ClientAccordionItem.module.css';
+import ImageWithFallback from './ImageWithFallback';
 
 // Definimos una interfaz genérica para los props, ya que puede ser un cliente o un cliente nuevo.
 interface ClientAccordionItemProps {
@@ -11,6 +12,9 @@ interface ClientAccordionItemProps {
 
 export default function ClientAccordionItem({ client, isOpen, onClick }: ClientAccordionItemProps) {
   const { nombre, direccion, medidor, estado } = client;
+
+  // Función auxiliar para verificar si un valor existe y no es nulo
+  const exists = (value: any) => value !== undefined && value !== null && value !== '';
 
   return (
     <div className={styles.accordionItem}>
@@ -31,17 +35,187 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
       </button>
       {isOpen && (
         <div className={styles.accordionContent}>
+          {/* Sección de Información Precargada (IP) */}
+          <div className={styles.sectionTitle}>Información Precargada (IP)</div>
           <div className={styles.infoGrid}>
-            <div className={styles.infoItem}>
-              <span className={styles.label}>Nombre:</span>
-              <span>{nombre}</span>
-            </div>
-            <div className={styles.infoItem}>
-              <span className={styles.label}>Dirección:</span>
-              <span>{direccion}</span>
-            </div>
-            {/* Aquí se pueden agregar más detalles del cliente */}
+            {exists(nombre) && (
+              <div className={styles.infoItem}>
+                <span className={styles.label}>Nombre:</span>
+                <span>{nombre}</span>
+              </div>
+            )}
+            {exists(direccion) && (
+              <div className={styles.infoItem}>
+                <span className={styles.label}>Dirección:</span>
+                <span>{direccion}</span>
+              </div>
+            )}
+            {exists(medidor) && (
+              <div className={styles.infoItem}>
+                <span className={styles.label}>Medidor:</span>
+                <span>{medidor}</span>
+              </div>
+            )}
+            {exists(client.clave) && (
+              <div className={styles.infoItem}>
+                <span className={styles.label}>Clave:</span>
+                <span>{client.clave}</span>
+              </div>
+            )}
+            {exists(client.consumo) && (
+              <div className={styles.infoItem}>
+                <span className={styles.label}>Consumo:</span>
+                <span>{client.consumo}</span>
+              </div>
+            )}
+            {exists(client.anomalia) && (
+              <div className={styles.infoItem}>
+                <span className={styles.label}>Anomalía:</span>
+                <span>{client.anomalia}</span>
+              </div>
+            )}
+            {exists(client.coordenadas_cliente) && (
+              <div className={styles.infoItem}>
+                <span className={styles.label}>Coordenadas:</span>
+                <span>
+                  {exists(client.coordenadas_cliente.lat) ? client.coordenadas_cliente.lat.toFixed(6) : 'N/A'}, 
+                  {exists(client.coordenadas_cliente.lon) ? client.coordenadas_cliente.lon.toFixed(6) : 'N/A'}
+                </span>
+              </div>
+            )}
           </div>
+
+          {/* Sección de Información de Campo (IC) */}
+          {(exists(estado) || exists(client.otro_transformador) || exists(client.fotos) || exists(client.serie_medidor)) && (
+            <>
+              <div className={`${styles.sectionTitle} ${styles.icSection}`}>Información de Campo (IC)</div>
+              <div className={styles.infoGrid}>
+                {/* Estado */}
+                {exists(estado) && (
+                  <>
+                    {exists(estado.valor) && (
+                      <div className={styles.infoItem}>
+                        <span className={styles.label}>Estado:</span>
+                        <span className={`${styles.statusBadge} ${styles[`status${estado.valor.replace(/\s+/g, '')}`]}`}>
+                          {estado.valor}
+                        </span>
+                      </div>
+                    )}
+                    {exists(estado.fecha) && (
+                      <div className={styles.infoItem}>
+                        <span className={styles.label}>Fecha:</span>
+                        <span>{new Date(estado.fecha).toLocaleDateString()}</span>
+                      </div>
+                    )}
+                    {exists(estado.coordenadas) && (
+                      <div className={styles.infoItem}>
+                        <span className={styles.label}>Coordenadas:</span>
+                        <span>
+                          {exists(estado.coordenadas.lat) ? estado.coordenadas.lat.toFixed(6) : 'N/A'}, 
+                          {exists(estado.coordenadas.lon) ? estado.coordenadas.lon.toFixed(6) : 'N/A'}
+                        </span>
+                      </div>
+                    )}
+                  </>
+                )}
+                
+                {/* Otro Transformador */}
+                {exists(client.otro_transformador) && (
+                  <div className={styles.subSection}>
+                    <div className={styles.subTitle}>Otro Transformador</div>
+                    {exists(client.otro_transformador.id_pintado_apoyo) && (
+                      <div className={styles.infoItem}>
+                        <span className={styles.label}>ID Pintado:</span>
+                        <span>{client.otro_transformador.id_pintado_apoyo}</span>
+                      </div>
+                    )}
+                    {exists(client.otro_transformador.coordenadas) && (
+                      <div className={styles.infoItem}>
+                        <span className={styles.label}>Coordenadas:</span>
+                        <span>
+                          {exists(client.otro_transformador.coordenadas.lat) ? client.otro_transformador.coordenadas.lat.toFixed(6) : 'N/A'}, 
+                          {exists(client.otro_transformador.coordenadas.lon) ? client.otro_transformador.coordenadas.lon.toFixed(6) : 'N/A'}
+                        </span>
+                      </div>
+                    )}
+                    
+                    {/* Fotos de Otro Transformador */}
+                    {exists(client.otro_transformador.fotos) && (
+                      <div className={styles.photosGrid}>
+                        {exists(client.otro_transformador.fotos.foto_transformador) && (
+                          <div className={styles.photoItem}>
+                            <ImageWithFallback 
+                              src={client.otro_transformador.fotos.foto_transformador} 
+                              alt="Transformador" 
+                              className={styles.thumbnail}
+                            />
+                            <span className={styles.photoLabel}>Transformador</span>
+                          </div>
+                        )}
+                        {exists(client.otro_transformador.fotos.foto_medidor) && (
+                          <div className={styles.photoItem}>
+                            <ImageWithFallback 
+                              src={client.otro_transformador.fotos.foto_medidor} 
+                              alt="Medidor" 
+                              className={styles.thumbnail}
+                            />
+                            <span className={styles.photoLabel}>Medidor</span>
+                          </div>
+                        )}
+                        {exists(client.otro_transformador.fotos.foto_pintado_apoyo) && (
+                          <div className={styles.photoItem}>
+                            <ImageWithFallback 
+                              src={client.otro_transformador.fotos.foto_pintado_apoyo} 
+                              alt="Pintado de Apoyo" 
+                              className={styles.thumbnail}
+                            />
+                            <span className={styles.photoLabel}>Pintado de Apoyo</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+                
+                {/* Fotos del Cliente */}
+                {exists(client.fotos) && (
+                  <div className={styles.subSection}>
+                    <div className={styles.subTitle}>Fotos</div>
+                    <div className={styles.photosGrid}>
+                      {exists(client.fotos.foto_medidor) && (
+                        <div className={styles.photoItem}>
+                          <ImageWithFallback 
+                            src={client.fotos.foto_medidor} 
+                            alt="Medidor" 
+                            className={styles.thumbnail}
+                          />
+                          <span className={styles.photoLabel}>Medidor</span>
+                        </div>
+                      )}
+                      {exists(client.fotos.foto_fachada) && (
+                        <div className={styles.photoItem}>
+                          <ImageWithFallback 
+                            src={client.fotos.foto_fachada} 
+                            alt="Fachada" 
+                            className={styles.thumbnail}
+                          />
+                          <span className={styles.photoLabel}>Fachada</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+                
+                {/* Serie del Medidor */}
+                {exists(client.serie_medidor) && (
+                  <div className={styles.infoItem}>
+                    <span className={styles.label}>Serie Medidor:</span>
+                    <span>{client.serie_medidor}</span>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>
