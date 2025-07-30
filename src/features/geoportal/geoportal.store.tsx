@@ -57,6 +57,8 @@ export function GeoportalProvider({ children }: { children: ReactNode }) {
   };
 
   const closeDetailPanel = () => {
+    // Limpiar el transformador seleccionado para quitar los resaltados
+    setSelectedTransformer(null);
     setDetailPanel({
       ...detailPanel,
       isOpen: false,

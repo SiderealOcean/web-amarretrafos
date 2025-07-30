@@ -45,16 +45,43 @@ const highlightedOrangeIcon = createHighlightedClientIcon(orangeIcon);
 const highlightedPurpleIcon = createHighlightedClientIcon(purpleIcon);
 const highlightedGrayIcon = createHighlightedClientIcon(grayIcon);
 
-const getIconForTransformer = (transformer: TransformerWithId): L.DivIcon => {
-  if (!transformer.estado) return grayTransformerIcon;
+// Crear iconos resaltados para transformadores (con borde amarillo)
+const createHighlightedTransformerIcon = (regularIcon: L.DivIcon): L.DivIcon => {
+  // Clonar el icono original
+  const iconHtml = regularIcon.options.html;
+  if (!iconHtml) return regularIcon;
+
+  // Asegurarse de que estamos trabajando con un string
+  if (typeof iconHtml !== 'string') return regularIcon;
+
+  // Añadir un borde amarillo al SVG
+  const highlightedHtml = iconHtml.replace(
+    '<svg',
+    '<svg filter="drop-shadow(0 0 5px #FFD700)"'
+  );
+
+  return L.divIcon({
+    ...regularIcon.options,
+    html: highlightedHtml,
+    className: regularIcon.options.className + ' highlighted-transformer',
+  });
+};
+
+// Precalcular los íconos de transformadores resaltados
+const highlightedGreenTransformerIcon = createHighlightedTransformerIcon(greenTransformerIcon);
+const highlightedRedTransformerIcon = createHighlightedTransformerIcon(redTransformerIcon);
+const highlightedGrayTransformerIcon = createHighlightedTransformerIcon(grayTransformerIcon);
+
+const getIconForTransformer = (transformer: TransformerWithId, isHighlighted: boolean = false, isSelected: boolean = false): L.DivIcon => {
+  if (!transformer.estado) return isHighlighted || isSelected ? highlightedGrayTransformerIcon : grayTransformerIcon;
 
   switch (transformer.estado.valor) {
     case 'Identificado':
-      return greenTransformerIcon;
+      return isHighlighted || isSelected ? highlightedGreenTransformerIcon : greenTransformerIcon;
     case 'No identificado':
-      return redTransformerIcon;
+      return isHighlighted || isSelected ? highlightedRedTransformerIcon : redTransformerIcon;
     default:
-      return grayTransformerIcon;
+      return isHighlighted || isSelected ? highlightedGrayTransformerIcon : grayTransformerIcon;
   }
 };
 
@@ -196,9 +223,13 @@ export function MapBase({ transformers }: MapBaseProps) {
                       key={transformer.id}
                       position={[
                         transformer.coordenadas_transformador.lat,
-                        transformer.coordenadas_transformador.lon,
+                        transformer.coordenadas_transformador.lon
                       ]}
-                      icon={getIconForTransformer(transformer)}
+                      icon={getIconForTransformer(
+                        transformer, 
+                        highlightedTransformerId === transformer.id, 
+                        selectedTransformer?.id === transformer.id
+                      )}
                       eventHandlers={{
                         mouseover: () => setHighlightedTransformerId(transformer.id),
                         mouseout: () => setHighlightedTransformerId(null),

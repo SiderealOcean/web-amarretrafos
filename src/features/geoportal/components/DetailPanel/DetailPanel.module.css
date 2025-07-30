@@ -3,6 +3,7 @@
   top: 0;
   right: 0;
   bottom: 0;
+  width: 30%;
   height: 100%; /* Altura completa del contenedor padre (mapa) */
   background-color: #ffffff;
   box-shadow: -2px 0 10px rgba(0,0,0,0.15);
@@ -28,21 +29,6 @@
 
 .detailPanel.closing {
   animation: slideOut 300ms ease forwards;
-}
-
-.resizeHandle {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 8px;
-  height: 100%;
-  cursor: ew-resize;
-  background-color: transparent;
-  z-index: 1001;
-}
-
-.resizeHandle:hover {
-  background-color: rgba(0, 0, 0, 0.05);
 }
 
 .panelHeader {

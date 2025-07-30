@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useEffect } from 'react';
+import { useRef } from 'react';
 import { useGeoportal } from '@/features/geoportal/geoportal.store';
 import styles from './DetailPanel.module.css';
 
@@ -8,48 +8,10 @@ export default function DetailPanel() {
   const { 
     detailPanel, 
     selectedTransformer,
-    resizeDetailPanel,
     closeDetailPanel
   } = useGeoportal();
   
   const panelRef = useRef<HTMLDivElement>(null);
-  const resizeHandleRef = useRef<HTMLDivElement>(null);
-  
-  // Efecto para manejar el redimensionamiento
-  useEffect(() => {
-    if (!resizeHandleRef.current) return;
-    
-    const resizeHandle = resizeHandleRef.current;
-    let startX = 0;
-    let startWidth = 0;
-    
-    const onMouseDown = (e: MouseEvent) => {
-      e.preventDefault();
-      startX = e.clientX;
-      startWidth = panelRef.current?.offsetWidth || 400;
-      document.addEventListener('mousemove', onMouseMove);
-      document.addEventListener('mouseup', onMouseUp);
-    };
-    
-    const onMouseMove = (e: MouseEvent) => {
-      if (!panelRef.current) return;
-      const newWidth = startWidth - (e.clientX - startX);
-      resizeDetailPanel(newWidth);
-    };
-    
-    const onMouseUp = () => {
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseup', onMouseUp);
-    };
-    
-    resizeHandle.addEventListener('mousedown', onMouseDown);
-    
-    return () => {
-      resizeHandle.removeEventListener('mousedown', onMouseDown);
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseup', onMouseUp);
-    };
-  }, [resizeDetailPanel]);
   
   // Si el panel no está abierto o no hay transformador seleccionado, no renderizar
   if (!detailPanel.isOpen || !selectedTransformer) return null;
@@ -57,11 +19,8 @@ export default function DetailPanel() {
   return (
     <div 
       ref={panelRef}
-      className={styles.detailPanel} 
-      style={{ width: `${detailPanel.width}%` }}
+      className={styles.detailPanel}
     >
-      <div ref={resizeHandleRef} className={styles.resizeHandle} />
-      
       <div className={styles.panelHeader}>
         <h2 className={styles.title}>
           Transformador: {selectedTransformer.id_transformador}
