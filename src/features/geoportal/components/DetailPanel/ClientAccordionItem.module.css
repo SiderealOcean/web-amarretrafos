@@ -135,6 +135,13 @@
   border: none;
 }
 
+/* Estado especial para clientes nuevos */
+.statusNuevoIdentificado {
+  background-color: #f3e6ff;
+  color: #7b1fa2;
+  border: none;
+}
+
 /* Secciones y títulos */
 .sectionTitle {
   font-weight: 600;

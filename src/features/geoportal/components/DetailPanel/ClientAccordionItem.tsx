@@ -46,7 +46,12 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
         <div className={styles.headerInfo}>
           <span className={styles.meterId}>{medidor}</span>
           {estado?.valor ? (
-            <span className={`${styles.statusBadge} ${styles[`status${estado.valor.replace(/\s+/g, '')}`]}`}>
+            <span className={`${styles.statusBadge} ${
+              // Si es cliente nuevo con estado Identificado, usar estilo morado
+              isClienteNuevo && estado.valor === "Identificado"
+                ? styles.statusNuevoIdentificado
+                : styles[`status${estado.valor.replace(/\s+/g, '')}`]
+            }`}>
               {estado.valor}
             </span>
           ) : (
@@ -248,8 +253,14 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
                     {exists(client.estado?.valor) && (
                       <div className={styles.infoItem}>
                         <span className={styles.label}>Estado:</span>
-                        <span className={`${styles.statusBadge} ${styles[`status${client.estado.valor.replace(/\s+/g, '')}`]}`}>
-                          {client.estado.valor}
+                        <span className={`${styles.statusBadge} ${
+                          // Si es cliente nuevo con estado Identificado, usar estilo morado
+                          isClienteNuevo && client.estado.valor === "Identificado"
+                            ? styles.statusNuevoIdentificado
+                            : styles[`status${client.estado.valor.replace(/\s+/g, '')}`]
+                        }`}>
+                          {/* Mostrar "Nuevo" para clientes nuevos identificados */}
+                          {isClienteNuevo && client.estado.valor === "Identificado" ? "Nuevo" : client.estado.valor}
                         </span>
                       </div>
                     )}
