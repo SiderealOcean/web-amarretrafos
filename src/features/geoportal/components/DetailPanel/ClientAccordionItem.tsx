@@ -16,6 +16,18 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
   // Función auxiliar para verificar si un valor existe y no es nulo
   const exists = (value: any) => value !== undefined && value !== null && value !== '';
 
+  // Detectamos si es un cliente nuevo 
+  // 1. Por tipo explícito si existe
+  // 2. Por estructura de datos si no hay tipo explícito
+  const isClienteNuevo = 
+    client.tipo_cliente === 'nuevo' || 
+    (!exists(client.clave) && !exists(client.consumo) && !exists(client.anomalia) && exists(client.estado?.valor));
+
+  // Si es cliente nuevo con estado eliminado, no mostrar nada
+  if (isClienteNuevo && estado?.valor === "eliminado") {
+    return null;
+  }
+
   return (
     <div className={styles.accordionItem}>
       <button className={styles.accordionHeader} onClick={onClick}>
@@ -35,58 +47,62 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
       </button>
       {isOpen && (
         <div className={styles.accordionContent}>
-          {/* Sección de Información Precargada (IP) */}
-          <div className={styles.sectionTitle}>Información Precargada (IP)</div>
-          <div className={styles.infoGrid}>
-            {exists(nombre) && (
-              <div className={styles.infoItem}>
-                <span className={styles.label}>Nombre:</span>
-                <span>{nombre}</span>
+          {/* Sección de Información Precargada (IP) - Solo para clientes regulares */}
+          {!isClienteNuevo && (
+            <>
+              <div className={styles.sectionTitle}>Información Precargada (IP)</div>
+              <div className={styles.infoGrid}>
+                {exists(nombre) && (
+                  <div className={styles.infoItem}>
+                    <span className={styles.label}>Nombre:</span>
+                    <span>{nombre}</span>
+                  </div>
+                )}
+                {exists(direccion) && (
+                  <div className={styles.infoItem}>
+                    <span className={styles.label}>Dirección:</span>
+                    <span>{direccion}</span>
+                  </div>
+                )}
+                {exists(medidor) && (
+                  <div className={styles.infoItem}>
+                    <span className={styles.label}>Medidor:</span>
+                    <span>{medidor}</span>
+                  </div>
+                )}
+                {exists(client.clave) && (
+                  <div className={styles.infoItem}>
+                    <span className={styles.label}>Clave:</span>
+                    <span>{client.clave}</span>
+                  </div>
+                )}
+                {exists(client.consumo) && (
+                  <div className={styles.infoItem}>
+                    <span className={styles.label}>Consumo:</span>
+                    <span>{client.consumo}</span>
+                  </div>
+                )}
+                {exists(client.anomalia) && (
+                  <div className={styles.infoItem}>
+                    <span className={styles.label}>Anomalía:</span>
+                    <span>{client.anomalia}</span>
+                  </div>
+                )}
+                {exists(client.coordenadas_cliente) && (
+                  <div className={styles.infoItem}>
+                    <span className={styles.label}>Coordenadas:</span>
+                    <span>
+                      {exists(client.coordenadas_cliente.lat) ? client.coordenadas_cliente.lat.toFixed(6) : 'N/A'}, 
+                      {exists(client.coordenadas_cliente.lon) ? client.coordenadas_cliente.lon.toFixed(6) : 'N/A'}
+                    </span>
+                  </div>
+                )}
               </div>
-            )}
-            {exists(direccion) && (
-              <div className={styles.infoItem}>
-                <span className={styles.label}>Dirección:</span>
-                <span>{direccion}</span>
-              </div>
-            )}
-            {exists(medidor) && (
-              <div className={styles.infoItem}>
-                <span className={styles.label}>Medidor:</span>
-                <span>{medidor}</span>
-              </div>
-            )}
-            {exists(client.clave) && (
-              <div className={styles.infoItem}>
-                <span className={styles.label}>Clave:</span>
-                <span>{client.clave}</span>
-              </div>
-            )}
-            {exists(client.consumo) && (
-              <div className={styles.infoItem}>
-                <span className={styles.label}>Consumo:</span>
-                <span>{client.consumo}</span>
-              </div>
-            )}
-            {exists(client.anomalia) && (
-              <div className={styles.infoItem}>
-                <span className={styles.label}>Anomalía:</span>
-                <span>{client.anomalia}</span>
-              </div>
-            )}
-            {exists(client.coordenadas_cliente) && (
-              <div className={styles.infoItem}>
-                <span className={styles.label}>Coordenadas:</span>
-                <span>
-                  {exists(client.coordenadas_cliente.lat) ? client.coordenadas_cliente.lat.toFixed(6) : 'N/A'}, 
-                  {exists(client.coordenadas_cliente.lon) ? client.coordenadas_cliente.lon.toFixed(6) : 'N/A'}
-                </span>
-              </div>
-            )}
-          </div>
-
+            </>
+          )}
+          
           {/* Sección de Información de Campo (IC) */}
-          {(exists(estado) || exists(client.otro_transformador) || exists(client.fotos) || exists(client.serie_medidor)) && (
+          {(exists(estado) || exists(client.otro_transformador) || exists(client.fotos) || exists(client.serie_medidor) || isClienteNuevo) && (
             <>
               <div className={`${styles.sectionTitle} ${styles.icSection}`}>Información de Campo (IC)</div>
               <div className={styles.infoGrid}>
@@ -212,6 +228,35 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
                     <span className={styles.label}>Serie Medidor:</span>
                     <span>{client.serie_medidor}</span>
                   </div>
+                )}
+                
+                {/* Datos de Cliente Nuevo */}
+                {isClienteNuevo && (
+                  <>
+                    {exists(client.estado?.valor) && (
+                      <div className={styles.infoItem}>
+                        <span className={styles.label}>Estado:</span>
+                        <span className={`${styles.statusBadge} ${styles[`status${client.estado.valor.replace(/\s+/g, '')}`]}`}>
+                          {client.estado.valor}
+                        </span>
+                      </div>
+                    )}
+                    {exists(client.estado?.fecha) && (
+                      <div className={styles.infoItem}>
+                        <span className={styles.label}>Fecha:</span>
+                        <span>{new Date(client.estado.fecha).toLocaleDateString()}</span>
+                      </div>
+                    )}
+                    {exists(client.estado?.coordenadas) && (
+                      <div className={styles.infoItem}>
+                        <span className={styles.label}>Coordenadas:</span>
+                        <span>
+                          {exists(client.estado.coordenadas.lat) ? client.estado.coordenadas.lat.toFixed(6) : 'N/A'}, 
+                          {exists(client.estado.coordenadas.lon) ? client.estado.coordenadas.lon.toFixed(6) : 'N/A'}
+                        </span>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             </>
