@@ -301,7 +301,8 @@ export function MapBase({ transformers }: MapBaseProps) {
                         .filter(cliente => 
                           cliente.coordenadas_cliente && 
                           typeof cliente.coordenadas_cliente.lat === 'number' && 
-                          typeof cliente.coordenadas_cliente.lon === 'number'
+                          typeof cliente.coordenadas_cliente.lon === 'number' &&
+                          cliente.estado?.valor !== "eliminado"
                         )
                         .map((cliente, idx) => (
                           <Marker

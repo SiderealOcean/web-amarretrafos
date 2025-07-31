@@ -41,8 +41,17 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
   }
 
   return (
-    <div className={styles.accordionItem}>
-      <button className={styles.accordionHeader} onClick={onClick}>
+    <div className={`${styles.accordionItem} ${isOpen ? styles.accordionItemOpen : ''} ${
+      isClienteNuevo && estado?.valor === "Identificado"
+        ? styles.statusNuevoIdentificadoBg
+        : estado?.valor 
+          ? styles[`status${estado.valor.replace(/\s+/g, '')}Bg`]
+          : styles.statusSinEstadoBg
+    }`}>
+      <button 
+        className={`${styles.accordionHeader} ${isOpen ? styles.accordionHeaderOpen : ''}`} 
+        onClick={onClick}
+      >
         <div className={styles.headerInfo}>
           <span className={styles.meterId}>{medidor}</span>
           {estado?.valor ? (

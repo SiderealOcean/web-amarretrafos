@@ -64,7 +64,7 @@ export interface ClienteNuevo {
   clave?: string;
   coordenadas_cliente: Coordenadas;
   estado: {
-    valor: 'Identificado';
+    valor: 'Identificado' | 'eliminado';
     fecha: string; // ISO
   };
   fotos: FotosCliente;

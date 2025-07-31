@@ -6,10 +6,41 @@
   background-color: #ffffff;
   overflow: hidden;
   transition: all 0.2s ease;
+  border-left: 3px solid transparent;
 }
 
 .accordionItem:hover {
   box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+}
+
+.accordionItem.accordionItemOpen {
+  border-left-color: #0066cc;
+}
+
+/* Status background colors when accordion is open */
+.accordionItemOpen.statusIdentificadoBg {
+  background-color: #f0f9f5;
+  border-left-color: #00875a;
+}
+
+.accordionItemOpen.statusNoidentificadoBg {
+  background-color: #fff1ee;
+  border-left-color: #de350b;
+}
+
+.accordionItemOpen.statusOtrotransformadorBg {
+  background-color: #fff9e6;
+  border-left-color: #b76e00;
+}
+
+.accordionItemOpen.statusSinEstadoBg {
+  background-color: #f8f9fa;
+  border-left-color: #666666;
+}
+
+.accordionItemOpen.statusNuevoIdentificadoBg {
+  background-color: #f9f0ff;
+  border-left-color: #7b1fa2;
 }
 
 .accordionHeader {
@@ -18,9 +49,8 @@
   align-items: center;
   width: 100%;
   padding: 14px 16px;
-  background-color: #ffffff;
+  background-color: transparent;
   border: none;
-  border-bottom: 1px solid transparent;
   cursor: pointer;
   text-align: left;
   transition: all 0.2s;
@@ -29,6 +59,11 @@
 
 .accordionHeader:hover {
   background-color: #f5f7fa;
+}
+
+.accordionHeaderOpen {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
 .headerInfo {
@@ -162,6 +197,28 @@
   background-color: #f9fbfd;
   border-radius: 6px;
   padding: 12px;
+  transition: background-color 0.2s ease;
+}
+
+/* Status background colors for sub sections */
+.accordionItemOpen.statusIdentificadoBg .subSection {
+  background-color: rgba(230, 247, 238, 0.9);
+}
+
+.accordionItemOpen.statusNoidentificadoBg .subSection {
+  background-color: rgba(255, 235, 230, 0.9);
+}
+
+.accordionItemOpen.statusOtrotransformadorBg .subSection {
+  background-color: rgba(255, 244, 206, 0.9);
+}
+
+.accordionItemOpen.statusNuevoIdentificadoBg .subSection {
+  background-color: rgba(244, 230, 255, 0.9);
+}
+
+.accordionItemOpen.statusSinEstadoBg .subSection {
+  background-color: rgba(242, 242, 242, 0.9);
 }
 
 .subTitle {
@@ -184,12 +241,44 @@
 }
 
 /* Fotos */
+.photosSection {
+  margin-top: 14px;
+  margin-bottom: 8px;
+  padding: 12px;
+  border-radius: 6px;
+  transition: background-color 0.2s ease;
+}
+
+/* Status background colors for photos section */
+.accordionItemOpen .photosSection {
+  background-color: rgba(255, 255, 255, 0.8);
+}
+
+.accordionItemOpen.statusIdentificadoBg .photosSection {
+  background-color: rgba(230, 247, 238, 0.9);
+}
+
+.accordionItemOpen.statusNoidentificadoBg .photosSection {
+  background-color: rgba(255, 235, 230, 0.9);
+}
+
+.accordionItemOpen.statusOtrotransformadorBg .photosSection {
+  background-color: rgba(255, 244, 206, 0.9);
+}
+
+.accordionItemOpen.statusNuevoIdentificadoBg .photosSection {
+  background-color: rgba(244, 230, 255, 0.9);
+}
+
+.accordionItemOpen.statusSinEstadoBg .photosSection {
+  background-color: rgba(242, 242, 242, 0.9);
+}
+
 .photosGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
   gap: 12px;
-  margin-top: 12px;
-  margin-bottom: 12px;
+  margin-top: 8px;
 }
 
 .photoItem {
