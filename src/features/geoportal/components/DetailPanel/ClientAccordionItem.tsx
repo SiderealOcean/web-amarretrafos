@@ -126,14 +126,6 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
                 {/* Estado */}
                 {exists(estado) && (
                   <>
-                    {exists(estado.valor) && (
-                      <div className={styles.infoItem}>
-                        <span className={styles.label}>Estado:</span>
-                        <span className={`${styles.statusBadge} ${styles[`status${estado.valor.replace(/\s+/g, '')}`]}`}>
-                          {estado.valor}
-                        </span>
-                      </div>
-                    )}
                     {exists(estado.fecha) && (
                       <div className={styles.infoItem}>
                         <span className={styles.label}>Fecha:</span>
@@ -250,20 +242,6 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
                 {/* Datos de Cliente Nuevo */}
                 {isClienteNuevo && (
                   <>
-                    {exists(client.estado?.valor) && (
-                      <div className={styles.infoItem}>
-                        <span className={styles.label}>Estado:</span>
-                        <span className={`${styles.statusBadge} ${
-                          // Si es cliente nuevo con estado Identificado, usar estilo morado
-                          isClienteNuevo && client.estado.valor === "Identificado"
-                            ? styles.statusNuevoIdentificado
-                            : styles[`status${client.estado.valor.replace(/\s+/g, '')}`]
-                        }`}>
-                          {/* Mostrar "Nuevo" para clientes nuevos identificados */}
-                          {isClienteNuevo && client.estado.valor === "Identificado" ? "Nuevo" : client.estado.valor}
-                        </span>
-                      </div>
-                    )}
                     {exists(client.estado?.fecha) && (
                       <div className={styles.infoItem}>
                         <span className={styles.label}>Fecha:</span>
