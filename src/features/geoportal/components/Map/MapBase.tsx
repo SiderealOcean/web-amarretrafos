@@ -291,6 +291,44 @@ export function MapBase({ transformers }: MapBaseProps) {
                 ) : null}
               </LayerGroup>
             </LayersControl.Overlay>
+            
+            <LayersControl.Overlay checked name="Clientes Nuevos">
+              <LayerGroup>
+                {validTransformers.length > 0 ? (
+                  validTransformers.flatMap((transformer) => 
+                    transformer.clientes_nuevos
+                      ? transformer.clientes_nuevos
+                        .filter(cliente => 
+                          cliente.coordenadas_cliente && 
+                          typeof cliente.coordenadas_cliente.lat === 'number' && 
+                          typeof cliente.coordenadas_cliente.lon === 'number'
+                        )
+                        .map((cliente, idx) => (
+                          <Marker
+                            key={`${transformer.id}-cliente-nuevo-${idx}`}
+                            position={[
+                              cliente.coordenadas_cliente.lat,
+                              cliente.coordenadas_cliente.lon,
+                            ]}
+                            icon={highlightedTransformerId === transformer.id ? highlightedPurpleIcon : purpleIcon}
+                          >
+                            <Popup>
+                              <div className="text-xs">
+                                <h3 className="font-bold mb-1">Cliente Nuevo</h3>
+                                <p><b>Nombre:</b> {cliente.nombre}</p>
+                                <p><b>Dirección:</b> {cliente.direccion}</p>
+                                <p><b>Medidor:</b> {cliente.medidor}</p>
+                                <p><b>Estado:</b> {cliente.estado?.valor || 'Identificado'}</p>
+                                <p className="mt-1"><b>Transformador:</b> {transformer.id_transformador}</p>
+                              </div>
+                            </Popup>
+                          </Marker>
+                        ))
+                      : []
+                  )
+                ) : null}
+              </LayerGroup>
+            </LayersControl.Overlay>
           </LayersControl>
 
           {/* Componente que captura eventos del mapa */}
