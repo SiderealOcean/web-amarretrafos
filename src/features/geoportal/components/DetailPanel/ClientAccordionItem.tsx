@@ -1,7 +1,7 @@
 'use client';
 
 import styles from './ClientAccordionItem.module.css';
-import ImageWithFallback from './ImageWithFallback';
+import FirebaseImage from '../common/FirebaseImage';
 
 // Definimos una interfaz genérica para los props, ya que puede ser un cliente o un cliente nuevo.
 interface ClientAccordionItemProps {
@@ -178,8 +178,8 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
                       <div className={styles.photosGrid}>
                         {exists(client.otro_transformador.fotos.foto_transformador) && (
                           <div className={styles.photoItem}>
-                            <ImageWithFallback 
-                              src={client.otro_transformador.fotos.foto_transformador} 
+                            <FirebaseImage 
+                              path={client.otro_transformador.fotos.foto_transformador} 
                               alt="Transformador" 
                               className={styles.thumbnail}
                             />
@@ -188,8 +188,8 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
                         )}
                         {exists(client.otro_transformador.fotos.foto_medidor) && (
                           <div className={styles.photoItem}>
-                            <ImageWithFallback 
-                              src={client.otro_transformador.fotos.foto_medidor} 
+                            <FirebaseImage 
+                              path={client.otro_transformador.fotos.foto_medidor} 
                               alt="Medidor" 
                               className={styles.thumbnail}
                             />
@@ -198,8 +198,8 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
                         )}
                         {exists(client.otro_transformador.fotos.foto_pintado_apoyo) && (
                           <div className={styles.photoItem}>
-                            <ImageWithFallback 
-                              src={client.otro_transformador.fotos.foto_pintado_apoyo} 
+                            <FirebaseImage 
+                              path={client.otro_transformador.fotos.foto_pintado_apoyo} 
                               alt="Pintado de Apoyo" 
                               className={styles.thumbnail}
                             />
@@ -218,8 +218,8 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
                     <div className={styles.photosGrid}>
                       {exists(client.fotos.foto_medidor) && (
                         <div className={styles.photoItem}>
-                          <ImageWithFallback 
-                            src={client.fotos.foto_medidor} 
+                          <FirebaseImage 
+                            path={client.fotos.foto_medidor} 
                             alt="Medidor" 
                             className={styles.thumbnail}
                           />
@@ -228,8 +228,8 @@ export default function ClientAccordionItem({ client, isOpen, onClick }: ClientA
                       )}
                       {exists(client.fotos.foto_fachada) && (
                         <div className={styles.photoItem}>
-                          <ImageWithFallback 
-                            src={client.fotos.foto_fachada} 
+                          <FirebaseImage 
+                            path={client.fotos.foto_fachada} 
                             alt="Fachada" 
                             className={styles.thumbnail}
                           />

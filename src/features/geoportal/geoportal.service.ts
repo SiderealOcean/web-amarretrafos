@@ -1,5 +1,7 @@
 import { db } from '@/lib/firebase/config';
 import { collection, getDocs, query, limit, where } from 'firebase/firestore';
+import { ref, getDownloadURL } from 'firebase/storage';
+import { storage } from '@/lib/firebase/config';
 import type { Transformer, TransformerWithId } from '@/types/transformer';
 
 /**
@@ -89,5 +91,32 @@ export const getTransformerById = async (transformerId: string): Promise<Transfo
   } catch (error) {
     console.error('Error al buscar transformador por ID:', error);
     return null;
+  }
+};
+
+/**
+ * Obtiene la URL de descarga de una imagen desde Firebase Storage
+ * @param relativePath Ruta relativa de la imagen en el storage (ej: 'transformadores/TRF123/foto.jpg')
+ * @returns Promise que resuelve con la URL de descarga pública de la imagen
+ */
+export const getImageUrl = async (relativePath: string): Promise<string> => {
+  try {
+    if (!relativePath) {
+      throw new Error('La ruta de la imagen es requerida');
+    }
+
+    // Eliminar diagonales iniciales si existen
+    const cleanPath = relativePath.replace(/^\/+/, '');
+    
+    // Obtener referencia al archivo en Storage
+    const imageRef = ref(storage, cleanPath);
+    
+    // Obtener la URL de descarga
+    const url = await getDownloadURL(imageRef);
+    
+    return url;
+  } catch (error) {
+    console.error('Error al obtener la URL de la imagen:', error);
+    throw error; // Relanzar el error para manejarlo en el componente
   }
 };

@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { useGeoportal } from '@/features/geoportal/geoportal.store';
 import styles from './DetailPanel.module.css';
 import ClientAccordionItem from './ClientAccordionItem';
-import ImageWithFallback from './ImageWithFallback';
+import FirebaseImage from '../common/FirebaseImage';
 
 export default function DetailPanel() {
   const { 
@@ -120,8 +120,8 @@ export default function DetailPanel() {
                   <div className={styles.photosGrid}>
                     {selectedTransformer.fotos_transformador.foto_transformador && (
                       <div className={styles.photoItem}>
-                        <ImageWithFallback 
-                          src={selectedTransformer.fotos_transformador.foto_transformador} 
+                        <FirebaseImage 
+                          path={selectedTransformer.fotos_transformador.foto_transformador} 
                           alt="Transformador" 
                           className={styles.thumbnail}
                         />
@@ -130,8 +130,8 @@ export default function DetailPanel() {
                     )}
                     {selectedTransformer.fotos_transformador.foto_medidor && (
                       <div className={styles.photoItem}>
-                        <ImageWithFallback 
-                          src={selectedTransformer.fotos_transformador.foto_medidor} 
+                        <FirebaseImage 
+                          path={selectedTransformer.fotos_transformador.foto_medidor} 
                           alt="Medidor" 
                           className={styles.thumbnail}
                         />
@@ -140,8 +140,8 @@ export default function DetailPanel() {
                     )}
                     {selectedTransformer.fotos_transformador.foto_pintado_apoyo && (
                       <div className={styles.photoItem}>
-                        <ImageWithFallback 
-                          src={selectedTransformer.fotos_transformador.foto_pintado_apoyo} 
+                        <FirebaseImage 
+                          path={selectedTransformer.fotos_transformador.foto_pintado_apoyo} 
                           alt="Pintado de Apoyo" 
                           className={styles.thumbnail}
                         />
