@@ -3,32 +3,30 @@
 import { useEffect, useState } from 'react';
 import { getImageUrl } from '@/features/geoportal/geoportal.service';
 import ImageWithFallback from '../../DetailPanel/ImageWithFallback';
+import ImageModal from '../ImageModal';
 import styles from './FirebaseImage.module.css';
 
 interface FirebaseImageProps {
-  /** Ruta relativa de la imagen en Firebase Storage */
   path: string;
-  /** Texto alternativo para accesibilidad */
   alt: string;
-  /** Clases CSS adicionales */
   className?: string;
-  /** Tamaño de imagen opcional para generar URLs optimizadas */
   size?: 'small' | 'medium' | 'large' | 'original';
+  enableLightbox?: boolean;
+  lightboxTitle?: string;
 }
 
-/**
- * Componente que carga y muestra imágenes desde Firebase Storage con manejo de estados de carga y error.
- * Utiliza ImageWithFallback para mostrar un estado de carga y manejar errores.
- */
 export default function FirebaseImage({ 
   path, 
   alt, 
   className,
-  size = 'original'
+  size = 'original',
+  enableLightbox = true,
+  lightboxTitle = 'Vista previa de imagen'
 }: FirebaseImageProps) {
   const [imageUrl, setImageUrl] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -44,10 +42,7 @@ export default function FirebaseImage({
         setIsLoading(true);
         setError(null);
         
-        // Aquí podríamos modificar la ruta según el tamaño solicitado
-        // Por ejemplo, añadir sufijos como _thumb, _small, etc.
         const processedPath = processImagePath(path, size);
-        
         const url = await getImageUrl(processedPath);
         
         if (isMounted) {
@@ -72,12 +67,16 @@ export default function FirebaseImage({
     };
   }, [path, size]);
 
-  // Si hay un error o la ruta está vacía, mostramos el fallback
+  const handleImageClick = () => {
+    if (enableLightbox && !isLoading && !error && imageUrl) {
+      setIsModalOpen(true);
+    }
+  };
+
   if (error || !path) {
     return <ImageWithFallback src="" alt={alt} className={className} />;
   }
 
-  // Si está cargando, mostramos un placeholder
   if (isLoading) {
     return (
       <div className={`${className} ${styles.loadingPlaceholder}`}>
@@ -86,28 +85,50 @@ export default function FirebaseImage({
     );
   }
 
-  // Cuando la imagen está cargada, usamos ImageWithFallback
   return (
-    <ImageWithFallback 
-      src={imageUrl} 
-      alt={alt} 
-      className={className}
-    />
+    <>
+      <div 
+        className={`${styles.imageContainer} ${enableLightbox ? styles.clickable : ''} ${className}`}
+        onClick={handleImageClick}
+        role={enableLightbox ? 'button' : undefined}
+        aria-label={enableLightbox ? `Ampliar imagen: ${alt}` : alt}
+        tabIndex={enableLightbox ? 0 : undefined}
+        onKeyDown={e => enableLightbox && e.key === 'Enter' && handleImageClick()}
+      >
+        <ImageWithFallback 
+          src={imageUrl} 
+          alt={alt} 
+          className={styles.image}
+        />
+        {enableLightbox && (
+          <div className={styles.zoomHint} aria-hidden="true">
+            <span className={styles.zoomIcon}>🔍</span>
+          </div>
+        )}
+      </div>
+
+      {enableLightbox && (
+        <ImageModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          images={[imageUrl]}
+          title={lightboxTitle}
+        />
+      )}
+    </>
   );
 }
 
-/**
- * Procesa la ruta de la imagen según el tamaño solicitado
- * Esto es útil para cargar versiones optimizadas de las imágenes
- */
-function processImagePath(path: string, size: string): string {
-  if (size === 'original') return path;
-  
-  // Aquí podríamos implementar lógica para modificar la ruta
-  // según el tamaño solicitado, por ejemplo:
-  // - Añadir sufijos: imagen.jpg -> imagen_small.jpg
-  // - Usar parámetros de consulta si el backend lo soporta
-  // - O cualquier otra lógica de transformación necesaria
-  
-  return path;
+function processImagePath(path: string, size: FirebaseImageProps['size']): string {
+  if (!path || size === 'original') {
+    return path;
+  }
+
+  const lastDotIndex = path.lastIndexOf('.');
+  if (lastDotIndex === -1) return path;
+
+  const basePath = path.substring(0, lastDotIndex);
+  const extension = path.substring(lastDotIndex);
+  const sizeSuffix = `_${size}`;
+  return `${basePath}${sizeSuffix}${extension}`;
 }
